@@ -1855,7 +1855,9 @@ class ArrowExtensionArray(
         >>> pd.array([0, 0, pd.NA], dtype="boolean[pyarrow]").any(skipna=False)
         <NA>
         """
-        return self._reduce("any", skipna=skipna, **kwargs)
+        nv.validate_minmax_axis(kwargs.pop("axis", None), self.ndim)
+        nv.validate_any((), kwargs)
+        return self._reduce("any", skipna=skipna)
 
     @overload
     def all(self, *, skipna: Literal[True] = ..., **kwargs) -> bool: ...
@@ -1919,7 +1921,9 @@ class ArrowExtensionArray(
         >>> pd.array([1, 0, pd.NA], dtype="boolean[pyarrow]").all(skipna=False)
         False
         """
-        return self._reduce("all", skipna=skipna, **kwargs)
+        nv.validate_minmax_axis(kwargs.pop("axis", None), self.ndim)
+        nv.validate_all((), kwargs)
+        return self._reduce("all", skipna=skipna)
 
     def argsort(
         self,

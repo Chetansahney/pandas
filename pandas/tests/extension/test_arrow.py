@@ -1024,3 +1024,37 @@ class TestArrowArray(base.ExtensionTests):
                 super().test_plot_on_y_axis(plot_data)
         else:
             super().test_plot_on_y_axis(plot_data)
+
+
+@pytest.mark.parametrize(
+    "values, exp_all, exp_any",
+    [
+        ([True, False], False, True),
+        ([True, True], True, True),
+        ([False, None], False, False),
+        ([None, None], True, False),
+        ([], True, False),
+    ],
+)
+def test_numpy_all_any(values, exp_all, exp_any):
+    # GH#72444
+    arr = pd.array(values, dtype="bool[pyarrow]")
+    assert np.all(arr) is exp_all
+    assert np.any(arr) is exp_any
+    assert np.all(arr, axis=0) is exp_all
+    assert np.any(arr, axis=0) is exp_any
+
+
+@pytest.mark.parametrize("func", [np.all, np.any])
+def test_numpy_all_any_unsupported_kwargs(func):
+    # GH#72444
+    arr = pd.array([True, False], dtype="bool[pyarrow]")
+    msg = "the 'keepdims' parameter is not supported"
+    with pytest.raises(ValueError, match=msg):
+        func(arr, keepdims=True)
+    msg = "the 'out' parameter is not supported"
+    with pytest.raises(ValueError, match=msg):
+        func(arr, out=np.empty(()))
+    msg = "`axis` must be less than the number of dimensions"
+    with pytest.raises(ValueError, match=msg):
+        func(arr, axis=1)
